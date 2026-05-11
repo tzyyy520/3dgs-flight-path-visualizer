@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3DGS 飞行路径可视化系统 - 架构图</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft YaHei', sans-serif; background: #0a0e17; color: #e0e8f0; min-height: 100vh; padding: 40px; }
+        h1 { text-align: center; color: #00d2ff; margin-bottom: 10px; font-size: 28px; }
+        .subtitle { text-align: center; color: #5a7080; margin-bottom: 40px; font-size: 14px; }
+        .architecture { max-width: 1200px; margin: 0 auto; }
+
+        .layer { background: rgba(0, 210, 255, 0.03); border: 1px solid rgba(0, 210, 255, 0.15); border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+        .layer-title { font-size: 16px; font-weight: bold; color: #00d2ff; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid rgba(0, 210, 255, 0.2); }
+        .modules { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+
+        .module { background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 170, 0, 0.2); border-radius: 8px; padding: 16px; }
+        .module-title { font-size: 14px; font-weight: bold; color: #ffaa00; margin-bottom: 10px; }
+        .module-desc { font-size: 12px; color: #8899aa; line-height: 1.6; }
+        .module-tech { margin-top: 10px; font-size: 11px; color: #00d2ff; }
+        .module-tech span { background: rgba(0, 210, 255, 0.1); padding: 2px 8px; border-radius: 4px; margin-right: 6px; }
+
+        .flow { text-align: center; padding: 15px 0; }
+        .flow-arrow { display: inline-block; color: #00d2ff; font-size: 24px; margin: 0 10px; }
+
+        .ui-layout { display: grid; grid-template-columns: 300px 1fr 272px; grid-template-rows: 1fr 108px; gap: 2px; background: rgba(0, 210, 255, 0.1); border-radius: 8px; padding: 2px; height: 300px; }
+        .ui-panel { background: rgba(0, 0, 0, 0.5); border-radius: 6px; padding: 12px; }
+        .ui-left { grid-column: 1; grid-row: 1; }
+        .ui-center { grid-column: 2; grid-row: 1; display: flex; align-items: center; justify-content: center; color: #5a7080; font-size: 12px; }
+        .ui-right { grid-column: 3; grid-row: 1; }
+        .ui-bottom { grid-column: 1 / -1; grid-row: 2; }
+        .ui-label { font-size: 10px; color: #ffaa00; margin-bottom: 6px; font-weight: bold; }
+        .ui-item { font-size: 10px; color: #5a7080; margin: 4px 0; }
+
+        .data-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .data-table th, .data-table td { border: 1px solid rgba(0, 210, 255, 0.2); padding: 8px 12px; text-align: left; font-size: 12px; }
+        .data-table th { background: rgba(0, 210, 255, 0.1); color: #00d2ff; }
+        .data-table td { color: #8899aa; }
+    </style>
+</head>
+<body>
+    <h1>3DGS 飞行路径可视化系统</h1>
+    <p class="subtitle">系统总体架构与数据流示意图 | 中国地质大学（武汉）毕业设计</p>
+
+    <div class="architecture">
+        <!-- UI Layer -->
+        <div class="layer">
+            <div class="layer-title">用户界面层 (React + Tailwind CSS)</div>
+            <div class="ui-layout">
+                <div class="ui-panel ui-left">
+                    <div class="ui-label">左侧控制面板</div>
+                    <div class="ui-item">- 模型加载器</div>
+                    <div class="ui-item">- 相机参数显示</div>
+                    <div class="ui-item">- 路径参数设置</div>
+                    <div class="ui-item">- 控制设置</div>
+                    <div class="ui-item">- 快捷键说明</div>
+                </div>
+                <div class="ui-panel ui-center">3D 视图区域</div>
+                <div class="ui-panel ui-right">
+                    <div class="ui-label">右侧关键帧面板</div>
+                    <div class="ui-item">- 关键帧列表</div>
+                    <div class="ui-item">- 添加/删除操作</div>
+                    <div class="ui-item">- 关键帧导航</div>
+                </div>
+                <div class="ui-panel ui-bottom">
+                    <div class="ui-label">底部时间轴控制栏</div>
+                    <div class="ui-item">播放控制 | 进度条 | 速度选择</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Core Layer -->
+        <div class="layer">
+            <div class="layer-title">核心业务层</div>
+            <div class="modules">
+                <div class="module">
+                    <div class="module-title">模型加载模块</div>
+                    <div class="module-desc">加载 .ply / .splat 格式的 3D 高斯泼溅模型文件，支持本地文件和远程 URL</div>
+                    <div class="module-tech"><span>GS3D.Viewer</span><span>addSplatScene()</span></div>
+                </div>
+                <div class="module">
+                    <div class="module-title">关键帧管理模块</div>
+                    <div class="module-desc">记录相机位置(P)和观察目标(T)，支持添加、删除、跳转操作</div>
+                    <div class="module-tech"><span>captureCam()</span><span>jumpToKf()</span></div>
+                </div>
+                <div class="module">
+                    <div class="module-title">路径插值模块</div>
+                    <div class="module-desc">使用 Catmull-Rom 样条曲线对关键帧进行平滑插值，生成连续飞行路径</div>
+                    <div class="module-tech"><span>CatmullRomCurve3</span><span>buildCurves()</span></div>
+                </div>
+                <div class="module">
+                    <div class="module-title">动画播放模块</div>
+                    <div class="module-desc">基于 requestAnimationFrame 的动画循环，支持播放/暂停/停止/速度控制</div>
+                    <div class="module-tech"><span>requestAnimationFrame</span><span>applyAtT()</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Flow -->
+        <div class="layer">
+            <div class="layer-title">数据流</div>
+            <div style="display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; padding: 20px; background: rgba(0,0,0,0.2); border-radius: 8px;">
+                <div class="module" style="min-width: 150px;">
+                    <div class="module-title" style="font-size: 12px;">用户操作</div>
+                    <div class="module-desc">加载模型 / 添加关键帧 / 播放控制</div>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="module" style="min-width: 150px;">
+                    <div class="module-title" style="font-size: 12px;">状态管理</div>
+                    <div class="module-desc">keyframes[] / currentT / isPlaying</div>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="module" style="min-width: 150px;">
+                    <div class="module-title" style="font-size: 12px;">曲线计算</div>
+                    <div class="module-desc">CatmullRomCurve3(pos, tgt)</div>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="module" style="min-width: 150px;">
+                    <div class="module-title" style="font-size: 12px;">相机更新</div>
+                    <div class="module-desc">applyAtT() → camera.position</div>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="module" style="min-width: 150px;">
+                    <div class="module-title" style="font-size: 12px;">3D 渲染</div>
+                    <div class="module-desc">GS3D.Viewer 渲染输出</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tech Stack -->
+        <div class="layer">
+            <div class="layer-title">技术栈</div>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+                <div>
+                    <div class="module-title">前端框架</div>
+                    <table class="data-table">
+                        <tr><td>React 19</td><td>UI 组件库</td></tr>
+                        <tr><td>TypeScript</td><td>类型安全</td></tr>
+                        <tr><td>Tailwind CSS</td><td>样式系统</td></tr>
+                        <tr><td>Vite</td><td>构建工具</td></tr>
+                    </table>
+                </div>
+                <div>
+                    <div class="module-title">3D 渲染</div>
+                    <table class="data-table">
+                        <tr><td>Three.js</td><td>3D 图形库</td></tr>
+                        <tr><td>Gaussian-Splats-3D</td><td>3DGS 渲染器</td></tr>
+                        <tr><td>CatmullRomCurve3</td><td>路径插值</td></tr>
+                    </table>
+                </div>
+                <div>
+                    <div class="module-title">交互控制</div>
+                    <table class="data-table">
+                        <tr><td>OrbitControls</td><td>轨道控制</td></tr>
+                        <tr><td>Keyboard Input</td><td>WASD 移动</td></tr>
+                        <tr><td>requestAnimationFrame</td><td>动画循环</td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,174 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "Noto Sans SC", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --bg: #cfcfcf;
+  --ink: #171717;
+  --muted: #666666;
+  --line: rgba(255, 255, 255, 0.58);
+  --glass: rgba(255, 255, 255, 0.46);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  overflow: hidden;
+}
+
+.interactive-shell {
+  --mx: 50vw;
+  --my: 50vh;
+  --spotlight-opacity: 0.9;
+  position: relative;
+  isolation: isolate;
+}
+
+.interactive-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      180px circle at var(--mx) var(--my),
+      rgba(255, 255, 255, 0.46),
+      rgba(255, 255, 255, 0.22) 32%,
+      rgba(255, 255, 255, 0) 68%
+    ),
+    radial-gradient(
+      280px circle at var(--mx) var(--my),
+      rgba(0, 0, 0, 0.10),
+      rgba(0, 0, 0, 0.04) 38%,
+      rgba(0, 0, 0, 0) 72%
+    );
+  mix-blend-mode: overlay;
+  opacity: var(--spotlight-opacity);
+  transition: opacity 140ms ease;
+}
+
+.interactive-shell::after {
+  content: "";
+  position: fixed;
+  left: var(--mx);
+  top: var(--my);
+  z-index: 41;
+  width: 14px;
+  height: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.44);
+  border-radius: 999px;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  box-shadow:
+    0 0 0 7px rgba(255, 255, 255, 0.08),
+    0 12px 32px rgba(0, 0, 0, 0.14);
+  opacity: calc(var(--spotlight-opacity) * 0.8);
+}
+
+.interactive-shell > * {
+  position: relative;
+  z-index: 1;
+}
+
+.trans-text {
+  display: inline-grid;
+  grid-template-areas: "text";
+  align-items: baseline;
+  vertical-align: baseline;
+}
+
+.trans-cn,
+.trans-en {
+  grid-area: text;
+  transition:
+    opacity 150ms ease,
+    filter 150ms ease,
+    transform 150ms ease;
+}
+
+.trans-cn {
+  opacity: 1;
+}
+
+.trans-en {
+  opacity: 0;
+  filter: blur(2px);
+  transform: translateY(2px);
+  white-space: nowrap;
+}
+
+.trans-text.is-lit .trans-cn {
+  opacity: 0;
+  filter: blur(2px);
+  transform: translateY(-2px);
+}
+
+.trans-text.is-lit .trans-en {
+  opacity: 1;
+  filter: blur(0);
+  transform: translateY(0);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.hint-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: 0;
+}
+
+.hint-sub {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.32);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(71, 85, 105, 0.46);
+}
+
+@keyframes kfIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

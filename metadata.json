@@ -1,0 +1,6 @@
+{
+  "name": "3DGS 飞行路径可视化系统",
+  "description": "无人机场景高斯泼溅三维重建与飞行路径可视化系统",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
