@@ -1,6 +1,6 @@
 {
   "name": "3DGS 飞行路径可视化系统",
-  "description": "无人机场景高斯泼溅三维重建与飞行路径可视化系统",
+  "description": "面向无人机场景的 3D Gaussian Splatting 模型浏览、关键帧记录与飞行动画预览工具。",
   "requestFramePermissions": [],
   "majorCapabilities": []
 }
